@@ -17,6 +17,6 @@ Before running QA, start the application:
 
 ```bash
 docker compose up -d
-cd server && npm install && npx prisma migrate dev && npm run seed && npm run dev
+cd server && npm install && npx prisma migrate deploy && npm run seed && npm run dev
 cd client && npm install && npm run dev
 ```

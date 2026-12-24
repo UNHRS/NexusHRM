@@ -3,35 +3,154 @@
     "name": "Nexus HRM",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "auth": { "type": "noauth" },
+  "auth": {
+    "type": "noauth"
+  },
   "item": [
     {
       "name": "Auth",
       "item": [
         {
           "name": "Login as Admin",
-          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/auth/login", "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"password123\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "const json = pm.response.json();", "pm.test('admin role', () => pm.expect(json.user.role).to.eql('ADMIN'));", "pm.environment.set('admin_token', json.token);"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"admin\",\"password\":\"password123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('admin role', () => pm.expect(json.user.role).to.eql('ADMIN'));",
+                  "pm.environment.set('admin_token', json.token);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login as Manager",
-          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/auth/login", "body": { "mode": "raw", "raw": "{\"username\":\"manager.recruitment\",\"password\":\"password123\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "const json = pm.response.json();", "pm.test('manager role', () => pm.expect(json.user.role).to.eql('MANAGER'));", "pm.environment.set('manager_token', json.token);"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"manager.recruitment\",\"password\":\"password123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('manager role', () => pm.expect(json.user.role).to.eql('MANAGER'));",
+                  "pm.environment.set('manager_token', json.token);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login as Employee",
-          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/auth/login", "body": { "mode": "raw", "raw": "{\"username\":\"employee.aasha\",\"password\":\"password123\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "const json = pm.response.json();", "pm.test('employee role', () => pm.expect(json.user.role).to.eql('EMPLOYEE'));", "pm.environment.set('employee_token', json.token);"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"employee.aasha\",\"password\":\"password123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('employee role', () => pm.expect(json.user.role).to.eql('EMPLOYEE'));",
+                  "pm.environment.set('employee_token', json.token);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login with invalid credentials",
-          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/auth/login", "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"wrong\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 401', () => pm.response.to.have.status(401));", "pm.test('has error', () => pm.expect(pm.response.json()).to.have.property('error'));"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"admin\",\"password\":\"wrong\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('has error', () => pm.expect(pm.response.json()).to.have.property('error'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get current user",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/auth/me" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('returns user', () => pm.expect(pm.response.json().user.role).to.eql('ADMIN'));"] } }]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns user', () => pm.expect(pm.response.json().user.role).to.eql('ADMIN'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -40,33 +159,173 @@
       "item": [
         {
           "name": "Get all employees as Admin",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/employees" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('array response', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('array response', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get employees as Employee",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }], "url": "{{base_url}}/employees" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "const rows = pm.response.json();", "pm.test('employee sees self only', () => pm.expect(rows.length).to.eql(1));"] } }]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "pm.test('employee sees self only', () => pm.expect(rows.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create employee",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/employees", "body": { "mode": "raw", "raw": "{\"fullName\":\"Postman Employee\",\"email\":\"postman.employee@nexushrm.local\",\"phone\":\"9801999999\",\"designation\":\"API Tester\",\"joiningDate\":\"2026-07-29\",\"departmentId\":1,\"username\":\"postman.employee\",\"password\":\"password123\",\"role\":\"EMPLOYEE\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 201', () => pm.response.to.have.status(201));", "const json = pm.response.json();", "pm.test('created employee id', () => pm.expect(json.id).to.be.a('number'));", "pm.environment.set('new_employee_id', json.id);"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Postman Employee\",\"email\":\"postman.employee@nexushrm.local\",\"phone\":\"9801999999\",\"designation\":\"API Tester\",\"joiningDate\":\"2026-07-29\",\"departmentId\":1,\"username\":\"postman.employee\",\"password\":\"password123\",\"role\":\"EMPLOYEE\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('created employee id', () => pm.expect(json.id).to.be.a('number'));",
+                  "pm.environment.set('new_employee_id', json.id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update employee",
-          "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/employees/{{new_employee_id}}", "body": { "mode": "raw", "raw": "{\"designation\":\"Senior API Tester\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('designation updated', () => pm.expect(pm.response.json().designation).to.eql('Senior API Tester'));"] } }]
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{new_employee_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"designation\":\"Senior API Tester\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('designation updated', () => pm.expect(pm.response.json().designation).to.eql('Senior API Tester'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create employee as Employee fails",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/employees", "body": { "mode": "raw", "raw": "{\"fullName\":\"Forbidden User\",\"email\":\"forbidden@nexushrm.local\",\"designation\":\"Nope\",\"joiningDate\":\"2026-07-29\",\"departmentId\":1}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 403', () => pm.response.to.have.status(403));"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Forbidden User\",\"email\":\"forbidden@nexushrm.local\",\"designation\":\"Nope\",\"joiningDate\":\"2026-07-29\",\"departmentId\":1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Delete employee",
-          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/employees/{{new_employee_id}}" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('delete ok', () => pm.expect(pm.response.json().ok).to.eql(true));"] } }]
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{new_employee_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('delete ok', () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -75,28 +334,145 @@
       "item": [
         {
           "name": "List departments",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/departments" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('array response', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('array response', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create department",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/departments", "body": { "mode": "raw", "raw": "{\"name\":\"Postman Lab\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 201', () => pm.response.to.have.status(201));", "pm.environment.set('new_department_id', pm.response.json().id);"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Lab\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('new_department_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update department",
-          "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/departments/{{new_department_id}}", "body": { "mode": "raw", "raw": "{\"name\":\"Postman Lab Updated\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('name updated', () => pm.expect(pm.response.json().name).to.eql('Postman Lab Updated'));"] } }]
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/departments/{{new_department_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Lab Updated\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('name updated', () => pm.expect(pm.response.json().name).to.eql('Postman Lab Updated'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create department as Employee fails",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/departments", "body": { "mode": "raw", "raw": "{\"name\":\"Forbidden Department\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 403', () => pm.response.to.have.status(403));"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Forbidden Department\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Delete department",
-          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/departments/{{new_department_id}}" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] } }]
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/departments/{{new_department_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -105,23 +481,96 @@
       "item": [
         {
           "name": "Check-in as Employee",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }], "url": "{{base_url}}/attendance/check-in" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 201 or 409', () => pm.expect([201,409]).to.include(pm.response.code));"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/attendance/check-in"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201 or 409', () => pm.expect([201,409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Check-in again same day fails",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }], "url": "{{base_url}}/attendance/check-in" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 409', () => pm.response.to.have.status(409));"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/attendance/check-in"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Check-out as Employee",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }], "url": "{{base_url}}/attendance/check-out" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200 or 409', () => pm.expect([200,409]).to.include(pm.response.code));"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/attendance/check-out"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200 or 409', () => pm.expect([200,409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get own attendance",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }], "url": "{{base_url}}/attendance/me" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('array response', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/attendance/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('array response', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -130,33 +579,798 @@
       "item": [
         {
           "name": "Apply leave for approval",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/leave", "body": { "mode": "raw", "raw": "{\"leaveType\":\"CASUAL\",\"startDate\":\"2026-08-10\",\"endDate\":\"2026-08-11\",\"reason\":\"Postman approval\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 201', () => pm.response.to.have.status(201));", "const json = pm.response.json();", "pm.test('pending status', () => pm.expect(json.status).to.eql('PENDING'));", "pm.environment.set('new_leave_id', json.id);"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/leave",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"leaveType\": \"CASUAL\", \"startDate\": \"{{leave_day_1}}\", \"endDate\": \"{{leave_day_2}}\", \"reason\": \"Postman approval\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Requests may not overlap, so every run books its own ten days.",
+                  "const first = Date.now() + (400 + (Math.floor(Date.now() / 60000) % 2000) * 10) * 86400000;",
+                  "const day = (offset) => new Date(first + offset * 86400000).toISOString().slice(0, 10);",
+                  "['leave_day_1', 'leave_day_2', 'leave_day_3'].forEach((name, index) => pm.environment.set(name, day(index)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('pending status', () => pm.expect(json.status).to.eql('PENDING'));",
+                  "pm.environment.set('new_leave_id', json.id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Apply leave for rejection",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/leave", "body": { "mode": "raw", "raw": "{\"leaveType\":\"UNPAID\",\"startDate\":\"2026-08-12\",\"endDate\":\"2026-08-12\",\"reason\":\"Postman rejection\"}" } },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 201', () => pm.response.to.have.status(201));", "pm.environment.set('reject_leave_id', pm.response.json().id);"] } }]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/leave",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"leaveType\": \"UNPAID\", \"startDate\": \"{{leave_day_3}}\", \"endDate\": \"{{leave_day_3}}\", \"reason\": \"Postman rejection\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('reject_leave_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Overlapping leave fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/leave",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"leaveType\": \"SICK\", \"startDate\": \"{{leave_day_2}}\", \"endDate\": \"{{leave_day_2}}\", \"reason\": \"Overlap\"}"
+            }
+          }
         },
         {
           "name": "Get pending leaves as Manager",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{manager_token}}" }], "url": "{{base_url}}/leave/pending" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "const rows = pm.response.json();", "pm.test('new request appears', () => pm.expect(rows.map(r => r.id)).to.include(Number(pm.environment.get('new_leave_id'))));"] } }]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/leave/pending"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "pm.test('new request appears', () => pm.expect(rows.map(r => r.id)).to.include(Number(pm.environment.get('new_leave_id'))));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Approve leave as Manager",
-          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{manager_token}}" }], "url": "{{base_url}}/leave/{{new_leave_id}}/approve" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('approved', () => pm.expect(pm.response.json().status).to.eql('APPROVED'));"] } }]
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/leave/{{new_leave_id}}/approve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('approved', () => pm.expect(pm.response.json().status).to.eql('APPROVED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve the same leave twice fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/leave/{{new_leave_id}}/approve"
+          }
         },
         {
           "name": "Reject leave as Manager",
-          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{manager_token}}" }], "url": "{{base_url}}/leave/{{reject_leave_id}}/reject" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "pm.test('rejected', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"] } }]
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/leave/{{reject_leave_id}}/reject"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('rejected', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get own leave history",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{employee_token}}" }], "url": "{{base_url}}/leave/me" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));", "const statuses = pm.response.json().map(r => r.status);", "pm.test('contains approved/rejected statuses', () => { pm.expect(statuses).to.include('APPROVED'); pm.expect(statuses).to.include('REJECTED'); });"] } }]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/leave/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const statuses = pm.response.json().map(r => r.status);",
+                  "pm.test('contains approved/rejected statuses', () => { pm.expect(statuses).to.include('APPROVED'); pm.expect(statuses).to.include('REJECTED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payroll",
+      "item": [
+        {
+          "name": "Generate this month as a draft",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = new Date();",
+                  "pm.environment.set('payroll_month', now.getMonth() + 1);",
+                  "pm.environment.set('payroll_year', now.getFullYear());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 or 201', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "pm.test('is a draft', () => pm.expect(pm.response.json().status).to.eql('DRAFT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/payroll/generate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"month\": {{payroll_month}}, \"year\": {{payroll_year}}}"
+            }
+          }
+        },
+        {
+          "name": "Payroll history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has runs', () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/payroll/runs"
+          }
+        },
+        {
+          "name": "Payroll as Manager fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/payroll/runs"
+          }
+        },
+        {
+          "name": "Own payslips as Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('finalized only', () => pm.response.json().forEach((slip) => pm.expect(slip.payrollRun.status).to.eql('FINALIZED')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/payroll/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Holidays",
+      "item": [
+        {
+          "name": "Create holiday",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('new_holiday_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/holidays",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Postman Holiday\", \"date\": \"2030-01-02\"}"
+            }
+          }
+        },
+        {
+          "name": "List holidays in a year",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('includes the new one', () => pm.expect(pm.response.json().map((row) => row.name)).to.include('Postman Holiday'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/holidays?year=2030"
+          }
+        },
+        {
+          "name": "Create holiday as Employee fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/holidays",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Nope\", \"date\": \"2030-01-03\"}"
+            }
+          }
+        },
+        {
+          "name": "Delete holiday",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/holidays/{{new_holiday_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Announcements",
+      "item": [
+        {
+          "name": "Post announcement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('new_announcement_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/announcements",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Postman notice\", \"body\": \"Posted by the API tests.\"}"
+            }
+          }
+        },
+        {
+          "name": "Employee sees it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('includes the new one', () => pm.expect(pm.response.json().map((row) => row.id)).to.include(Number(pm.environment.get('new_announcement_id'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/announcements"
+          }
+        },
+        {
+          "name": "Delete announcement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/announcements/{{new_announcement_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Own documents as Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employees/4/documents"
+          }
+        },
+        {
+          "name": "Someone else's documents as Employee fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employees/1/documents"
+          }
+        },
+        {
+          "name": "Expiring documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/documents/expiring?days=30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Company overview",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('company scope', () => pm.expect(pm.response.json().scope).to.eql('COMPANY'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/reports/overview"
+          }
+        },
+        {
+          "name": "Team overview",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('team scope', () => pm.expect(pm.response.json().scope).to.eql('TEAM'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/reports/overview"
+          }
+        },
+        {
+          "name": "Attendance trend",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/reports/attendance-trend?months=3"
+          }
+        },
+        {
+          "name": "Payroll trend as Manager fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{manager_token}}"
+              }
+            ],
+            "url": "{{base_url}}/reports/payroll-trend?months=3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit log",
+      "item": [
+        {
+          "name": "Latest entries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('paged', () => pm.expect(pm.response.json()).to.include.keys('items', 'total', 'page', 'pages'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs?page=1&pageSize=5"
+          }
+        },
+        {
+          "name": "Audit log as Employee fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs"
+          }
         }
       ]
     }

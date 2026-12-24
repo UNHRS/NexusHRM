@@ -1,32 +1,41 @@
 from selenium.webdriver.common.by import By
 from .base_page import BasePage
 
+TABLE = "employee-table"
+
 
 class EmployeePage(BasePage):
     def open_admin_employees(self):
         self.open("/admin/employees")
 
-    def add_employee(self, name, email, designation):
+    def add_employee(self, name, email, designation, password):
+        self.click_test_id("employee-add-button")
         self.by_test_id("employee-name-input").send_keys(name)
         self.by_test_id("employee-email-input").send_keys(email)
         self.by_test_id("employee-designation-input").send_keys(designation)
-        department = self.by_test_id("employee-department-select")
-        department.find_elements(By.TAG_NAME, "option")[1].click()
+        self.wait.until(lambda _: len(self._department_options()) > 1)
+        self._department_options()[1].click()
         self.by_test_id("employee-username-input").send_keys(email.split("@")[0])
-        self.click_test_id("employee-save-button")
-        self.text_contains(name)
+        self.by_test_id("employee-password-input").send_keys(password)
+        self._save()
+        self.row(TABLE, name)
 
     def edit_designation(self, name, designation):
-        row = self.driver.find_element(By.XPATH, f"//tr[contains(., '{name}')]")
-        row.find_element(By.XPATH, ".//button[contains(., 'Edit')]").click()
+        self.row_action(TABLE, name, "Edit")
         field = self.by_test_id("employee-designation-input")
         field.clear()
         field.send_keys(designation)
-        self.click_test_id("employee-save-button")
-        self.wait.until(lambda driver: len(driver.find_elements(By.XPATH, f"//table[@data-testid='employee-table']//tr[contains(., '{name}') and contains(., '{designation}')]")) == 1)
+        self._save()
+        assert designation in self.row(TABLE, name).text
 
     def delete_employee(self, name):
-        self.driver.execute_script("window.confirm = () => true")
-        row = self.driver.find_element(By.XPATH, f"//tr[contains(., '{name}')]")
-        row.find_element(By.XPATH, ".//button[contains(., 'Delete')]").click()
-        self.wait.until(lambda driver: len(driver.find_elements(By.XPATH, f"//table[@data-testid='employee-table']//tr[contains(., '{name}')]")) == 0)
+        self.row_action(TABLE, name, "Delete")
+        self.confirm(mentioning=name)
+        self.row_gone(TABLE, name)
+
+    def _department_options(self):
+        return self.by_test_id("employee-department-select").find_elements(By.TAG_NAME, "option")
+
+    def _save(self):
+        self.click_test_id("employee-save-button")
+        self.dialog_closed()

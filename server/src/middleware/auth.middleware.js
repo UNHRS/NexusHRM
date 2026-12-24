@@ -1,20 +1,33 @@
 import jwt from 'jsonwebtoken';
+import { config } from '../config.js';
+import { HttpError } from '../utils/httpError.js';
 import { prisma } from '../utils/prisma.js';
 
-export async function requireAuth(req, res, next) {
-  try {
-    const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.token;
-    if (!token) return res.status(401).json({ error: 'Authentication required' });
+function readToken(req) {
+  const [scheme, bearerToken] = (req.headers.authorization || '').split(' ');
+  return scheme === 'Bearer' && bearerToken ? bearerToken : req.cookies?.token;
+}
 
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await prisma.user.findUnique({
-      where: { id: payload.userId },
-      include: { employee: { include: { department: true } } }
-    });
-    if (!user) return res.status(401).json({ error: 'Invalid session' });
-    req.user = user;
-    next();
+function verifyToken(token) {
+  try {
+    return jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
   } catch {
-    return res.status(401).json({ error: 'Invalid session' });
+    throw new HttpError(401, 'Invalid session');
   }
+}
+
+export async function requireAuth(req, res, next) {
+  const token = readToken(req);
+  if (!token) throw new HttpError(401, 'Authentication required');
+
+  const { userId } = verifyToken(token);
+  // Loaded on every request so role changes and deletions apply immediately.
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { employee: { include: { department: true, manager: { select: { id: true, fullName: true } } } } }
+  });
+  if (!user) throw new HttpError(401, 'Invalid session');
+
+  req.user = user;
+  next();
 }

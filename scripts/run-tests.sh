@@ -6,5 +6,6 @@ if ! curl -sf http://localhost:5173 >/dev/null; then
   exit 1
 fi
 
-cd qa
-pytest --html=report.html --self-contained-html
+PYTEST=qa/.venv/bin/pytest
+[[ -x "${PYTEST}" ]] || PYTEST=pytest
+"${PYTEST}" qa --html=qa/report.html --self-contained-html

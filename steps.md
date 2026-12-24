@@ -72,8 +72,8 @@ Keep the backend running at `http://localhost:5000`, then run:
 Expected result:
 
 ```text
-26 requests
-44 assertions
+48 requests
+74 assertions
 0 failures
 ```
 
@@ -110,7 +110,7 @@ qa/.venv/bin/pytest qa --html=qa/report.html --self-contained-html
 Expected result:
 
 ```text
-10 passed
+14 passed
 ```
 
 HTML report:
@@ -144,11 +144,7 @@ Then make sure `server/.env` uses:
 DATABASE_URL=postgresql://postgres:postgres@localhost:55433/nexus_hrm
 ```
 
-If Selenium fails with a ChromeDriver version mismatch, the QA fixture should auto-detect local Chromium. You can override manually:
-
-```bash
-CHROMEDRIVER_VERSION=148 qa/.venv/bin/pytest qa
-```
+Selenium finds or downloads the driver that matches your browser. If it cannot, update Chrome or Chromium and reinstall `qa/requirements.txt`.
 
 If tests fail because data changed during manual checking:
 

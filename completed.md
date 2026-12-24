@@ -4,7 +4,7 @@ This file records the features currently implemented in the application.
 
 ## Platform and infrastructure
 
-- React + Vite frontend with Tailwind CSS.
+- React + TypeScript + Vite frontend with Tailwind CSS.
 - Express REST API with Prisma ORM.
 - PostgreSQL running through Docker Compose.
 - Adminer database console through Docker Compose.
@@ -63,14 +63,15 @@ This file records the features currently implemented in the application.
 - Own leave history.
 - Manager pending leave queue for direct reports.
 - Admin pending/all leave visibility.
-- Approve and reject actions with backend authorization checks.
+- Approve and reject actions with backend authorization checks; rejection requires a reason.
+- Overlapping requests are refused, and a decision cannot be changed.
 - Leave types: sick, casual, annual, and unpaid.
 - Pending, approved, and rejected status presentation.
 
 ## Recruitment
 
 - Job opening creation, editing through status changes, and deletion.
-- Candidate creation and pipeline stage updates.
+- Candidate creation, editing, deletion, and a pipeline board by stage.
 - Candidate filtering by job opening through the API.
 - Recruitment summary metrics.
 - Admin and manager recruitment access controls.
@@ -105,9 +106,10 @@ This file records the features currently implemented in the application.
 
 ## Quality and verification
 
-- Existing Selenium page-object QA suite for auth, CRUD, attendance, and leave workflows.
-- Existing Postman/Newman API regression setup.
-- Client production build passes.
+- API integration tests with `node:test` against a disposable database.
+- Selenium page-object suite for auth, CRUD, attendance, leave, payroll, holidays, announcements, and documents.
+- Postman/Newman API regression collection covering every route group except recruitment.
+- Client type check, unit tests, and production build.
 - Prisma schema validation passes.
 - Prisma migrations apply cleanly to Docker Postgres.
 - Server JavaScript syntax checks pass.

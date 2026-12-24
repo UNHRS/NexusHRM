@@ -36,7 +36,11 @@ model Employee {
   documents       EmployeeDocument[]
   announcements   Announcement[]     @relation("AnnouncementAuthor")
   auditLogs       AuditLog[]         @relation("AuditActor")
+  leaveDecisions  LeaveRequest[]     @relation("LeaveApprover")
   createdAt       DateTime           @default(now())
+
+  @@index([departmentId])
+  @@index([managerId])
 }
 
 model User {
@@ -44,7 +48,7 @@ model User {
   username     String   @unique
   passwordHash String
   role         Role     @default(EMPLOYEE)
-  employee     Employee @relation(fields: [employeeId], references: [id])
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   employeeId   Int      @unique
   createdAt    DateTime @default(now())
 }
@@ -57,7 +61,7 @@ enum Role {
 
 model Attendance {
   id         Int              @id @default(autoincrement())
-  employee   Employee         @relation(fields: [employeeId], references: [id])
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   employeeId Int
   date       DateTime         @db.Date
   checkIn    DateTime?
@@ -65,6 +69,7 @@ model Attendance {
   status     AttendanceStatus @default(PRESENT)
 
   @@unique([employeeId, date])
+  @@index([date])
 }
 
 enum AttendanceStatus {
@@ -75,16 +80,22 @@ enum AttendanceStatus {
 }
 
 model LeaveRequest {
-  id         Int         @id @default(autoincrement())
-  employee   Employee    @relation(fields: [employeeId], references: [id])
-  employeeId Int
-  leaveType  LeaveType
-  startDate  DateTime    @db.Date
-  endDate    DateTime    @db.Date
-  reason     String?
-  status     LeaveStatus @default(PENDING)
-  approvedBy Int?
-  createdAt  DateTime    @default(now())
+  id           Int         @id @default(autoincrement())
+  employee     Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId   Int
+  leaveType    LeaveType
+  startDate    DateTime    @db.Date
+  endDate      DateTime    @db.Date
+  reason       String?
+  status       LeaveStatus @default(PENDING)
+  approver     Employee?   @relation("LeaveApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+  approvedBy   Int?
+  decisionNote String?
+  decidedAt    DateTime?
+  createdAt    DateTime    @default(now())
+
+  @@index([employeeId, startDate])
+  @@index([status])
 }
 
 enum LeaveType {
@@ -133,15 +144,17 @@ model Candidate {
   phone        String?
   source       String?
   stage        CandidateStage @default(APPLIED)
-  jobOpening   JobOpening     @relation(fields: [jobOpeningId], references: [id])
+  jobOpening   JobOpening     @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
   jobOpeningId Int
   notes        String?
   createdAt    DateTime       @default(now())
+
+  @@index([jobOpeningId])
 }
 
 model SalaryStructure {
   id            Int      @id @default(autoincrement())
-  employee      Employee @relation(fields: [employeeId], references: [id])
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   employeeId    Int      @unique
   basicSalary   Decimal  @db.Decimal(10, 2)
   allowances    Decimal  @default(0) @db.Decimal(10, 2)
@@ -181,6 +194,7 @@ model Payslip {
   netPay          Decimal    @db.Decimal(10, 2)
 
   @@unique([payrollRunId, employeeId])
+  @@index([employeeId])
 }
 
 model Holiday {
@@ -199,6 +213,9 @@ model EmployeeDocument {
   filePath   String
   uploadedAt DateTime     @default(now())
   expiryDate DateTime?    @db.Date
+
+  @@index([employeeId])
+  @@index([expiryDate])
 }
 
 enum DocumentType {
@@ -214,8 +231,8 @@ model Announcement {
   id           Int         @id @default(autoincrement())
   title        String
   body         String
-  postedBy     Employee    @relation("AnnouncementAuthor", fields: [postedById], references: [id])
-  postedById   Int
+  postedBy     Employee?   @relation("AnnouncementAuthor", fields: [postedById], references: [id], onDelete: SetNull)
+  postedById   Int?
   department   Department? @relation(fields: [departmentId], references: [id])
   departmentId Int?
   createdAt    DateTime    @default(now())
@@ -223,14 +240,16 @@ model Announcement {
 }
 
 model AuditLog {
-  id         Int      @id @default(autoincrement())
+  id         Int       @id @default(autoincrement())
   actor      Employee? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
   actorId    Int?
   action     String
   targetType String
   targetId   Int
   metadata   Json?
-  createdAt  DateTime @default(now())
+  createdAt  DateTime  @default(now())
+
+  @@index([createdAt])
 }
 
 enum CandidateStage {

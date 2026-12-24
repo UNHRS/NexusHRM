@@ -5,9 +5,26 @@ Nexus HRM is a full-stack human resources management app with real authenticatio
 ## Stack
 
 - Backend: Node.js, Express, Prisma, PostgreSQL
-- Frontend: React, Vite, Tailwind CSS
+- Frontend: React, TypeScript, Vite, Tailwind CSS, TanStack Query, [React Bits](https://reactbits.dev)
 - Auth: JWT in an httpOnly cookie, bcrypt password hashing
-- QA: Python, pytest, Selenium, Page Object Model
+- QA: node:test (API), Vitest (client), pytest + Selenium (browser), Postman/Newman
+
+## Project layout
+
+```text
+client/src/
+  app/          router, route guards, app root
+  components/   ui/ (shared controls), layout/ (shell), react-bits/ (vendored animated components)
+  features/     one folder per area: its pages, forms and api.ts hooks
+  lib/          API client, dates, formatting, permissions, types
+server/src/
+  routes/       HTTP only: validate input, check the role, call a service
+  services/     business rules and transactions
+  middleware/   authentication, roles, errors
+  utils/        dates, validation, audit, document storage
+```
+
+To add a page, create it in `client/src/features/`, register it in `client/src/app/router.tsx`, and list it in `client/src/components/layout/navigation.ts`.
 
 ## First-Time Setup
 
@@ -29,6 +46,13 @@ npm run seed
 
 cd ../client
 npm install
+```
+
+### Updating an existing checkout
+
+```bash
+cd server && npm install && npx prisma migrate deploy
+cd ../client && npm install
 ```
 
 ## Run the App
@@ -71,6 +95,8 @@ All seeded users use password `password123`.
 - Admins can manage employees and departments, view company-wide attendance, and approve/reject any pending leave.
 - Managers can view direct-report attendance and approve/reject leave for direct reports.
 - Employees can update limited profile fields, check in/out, submit leave, and view their own attendance and leave history.
+- Rejecting leave requires a reason, which the employee sees with the decision.
+- Check-ins after `LATE_AFTER` (10:15 by default) are marked late. Every late day after the third in a month is deducted from pay.
 - Admins can generate monthly payroll from attendance and approved leave, review Decimal-backed payslips, and finalize runs to lock recalculation.
 - Employees can view finalized payslips at `/employee/payslips`.
 
@@ -89,6 +115,8 @@ Key route groups:
 - `/holidays`: public holiday calendar and admin CRUD
 - `/documents`: employee document upload, download, expiry, and deletion
 - `/announcements`: role-scoped active announcements
+- `/recruitment`: job openings and candidates
+- `/reports`: overview and monthly trends
 - `/audit-logs`: paginated admin audit history
 
 Use the Postman collection in `postman/` for executable API documentation.
@@ -109,7 +137,24 @@ The Newman HTML report is written to `postman/report.html`.
 
 Uploaded documents are stored locally under `server/uploads/documents/` and are intentionally ignored by Git.
 
-## QA Suite
+## Tests
+
+The API tests reset their database, so they only run against one whose name ends in `_test`:
+
+```bash
+docker compose exec postgres createdb -U postgres nexus_hrm_test
+cd server
+export DATABASE_URL=postgresql://postgres:postgres@localhost:55432/nexus_hrm_test
+npx prisma migrate deploy && npm test
+```
+
+Client type check and unit tests:
+
+```bash
+cd client && npm run typecheck && npm test
+```
+
+## Browser QA Suite
 
 The app and seeded DB must already be running.
 
@@ -146,6 +191,10 @@ JWT_SECRET=change_this_secret
 PORT=5000
 ```
 
+`JWT_SECRET` must be at least 16 characters, and the placeholder is refused when `NODE_ENV=production`. `server/.env.example` lists the optional settings: allowed origins, time zone, late threshold and upload folder.
+
+The client calls `/api` on its own origin. In development Vite forwards that to `http://localhost:5000`; set `API_PROXY_TARGET` to use another address. In production, serve `client/dist` and proxy `/api` to the server.
+
 Use `localhost:55432` in `DATABASE_URL` for the default Docker setup.
 
 ## Payroll workflow
@@ -154,6 +203,6 @@ Use `localhost:55432` in `DATABASE_URL` for the default Docker setup.
 2. Open **Payroll**, choose a month and year, and select **Generate payroll**.
 3. Review the attendance, unpaid leave, late deduction, gross, deductions, and net columns.
 4. Select **Finalize payroll** to lock the run. Finalized runs cannot be recalculated.
-5. Sign in as an employee and open **My payslips** to view finalized results.
+5. Sign in as an employee and open **Payslips** to view finalized results.
 
-Payroll requires a salary structure for every employee. The seed creates salary structures for all demo users. Newly created employees must receive a salary structure before they can be included in a payroll run.
+Future months cannot be generated, and an employee with a finalized payslip cannot be deleted. Payroll requires a salary structure for every employee. The seed creates salary structures for all demo users. Newly created employees must receive a salary structure before they can be included in a payroll run.

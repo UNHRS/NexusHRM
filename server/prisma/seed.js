@@ -1,21 +1,18 @@
-import 'dotenv/config';
 import bcrypt from 'bcrypt';
-import { PrismaClient } from '@prisma/client';
+import { finalizePayroll, generatePayroll } from '../src/services/payroll.service.js';
+import { workingDates } from '../src/services/payslipCalculator.js';
+import { recentMonths } from '../src/services/report.service.js';
+import { addDays, startOfLocalDay, todayDate } from '../src/utils/dates.js';
+import { prisma } from '../src/utils/prisma.js';
 
-const prisma = new PrismaClient();
 const passwordHash = await bcrypt.hash('password123', 10);
+const today = todayDate();
 
-function daysAgo(days) {
-  const date = new Date();
-  date.setUTCHours(0, 0, 0, 0);
-  date.setUTCDate(date.getUTCDate() - days);
-  return date;
-}
+const daysAgo = (days) => addDays(today, -days);
 
+/** A clock time on a calendar date, in the company's time zone. */
 function timeOn(date, hour, minute) {
-  const value = new Date(date);
-  value.setUTCHours(hour, minute, 0, 0);
-  return value;
+  return new Date(startOfLocalDay(date).getTime() + (hour * 60 + minute) * 60 * 1000);
 }
 
 async function createEmployee({ user, employee }) {
@@ -37,7 +34,7 @@ async function createEmployee({ user, employee }) {
 
 async function main() {
   await prisma.$executeRawUnsafe('TRUNCATE TABLE "AuditLog", "Announcement", "EmployeeDocument", "Holiday", "Candidate", "JobOpening", "LeaveRequest", "Attendance", "Payslip", "PayrollRun", "SalaryStructure", "User", "Employee", "Department" RESTART IDENTITY CASCADE');
-  const currentYear = new Date().getUTCFullYear();
+  const currentYear = today.getUTCFullYear();
 
   const recruitment = await prisma.department.create({ data: { name: 'Recruitment Operations' } });
   const documentation = await prisma.department.create({ data: { name: 'Documentation' } });
@@ -138,32 +135,37 @@ async function main() {
     ].map(([name, date]) => ({ name, date: new Date(`${date}T00:00:00.000Z`), year: currentYear }))
   });
   await prisma.announcement.create({ data: { title: 'Welcome to the new Nexus Operations workspace', body: 'Payroll, attendance, leave, and employee records now live in one place.', postedById: admin.id } });
-  for (const employee of allEmployees) {
-    for (let offset = 13; offset >= 0; offset -= 1) {
-      const date = daysAgo(offset);
-      const weekday = date.getUTCDay();
-      if (weekday === 0 || weekday === 6) continue;
-      const late = (employee.id + offset) % 7 === 0;
-      const absent = (employee.id + offset) % 19 === 0;
-      await prisma.attendance.create({
-        data: {
+  // Attendance for the two previous months and this one up to yesterday, so that
+  // reports have a history and today's check-in can still be demonstrated.
+  const months = recentMonths(3);
+  const holidays = await prisma.holiday.findMany();
+  const pastWorkingDates = months
+    .flatMap(({ month, year }) => workingDates(month, year, holidays))
+    .filter((date) => date < today);
+
+  await prisma.attendance.createMany({
+    data: allEmployees.flatMap((employee) =>
+      pastWorkingDates.map((date, index) => {
+        const absent = (employee.id * 5 + index) % 41 === 0;
+        const late = !absent && (employee.id * 3 + index) % 11 === 0;
+        return {
           employeeId: employee.id,
           date,
-          checkIn: absent ? null : timeOn(date, late ? 4 : 3, late ? 35 : 55),
-          checkOut: absent ? null : timeOn(date, 12, 15),
+          checkIn: absent ? null : timeOn(date, late ? 10 : 9, late ? 35 : 40 + (employee.id % 10)),
+          checkOut: absent ? null : timeOn(date, 18, employee.id % 30),
           status: absent ? 'ABSENT' : late ? 'LATE' : 'PRESENT'
-        }
-      });
-    }
-  }
+        };
+      })
+    )
+  });
 
   await prisma.leaveRequest.createMany({
     data: [
       {
         employeeId: employees[0].id,
         leaveType: 'ANNUAL',
-        startDate: daysAgo(-4),
-        endDate: daysAgo(-5),
+        startDate: daysAgo(-7),
+        endDate: daysAgo(-9),
         reason: 'Family function in Pokhara',
         status: 'PENDING'
       },
@@ -174,7 +176,8 @@ async function main() {
         endDate: daysAgo(2),
         reason: 'Medical appointment',
         status: 'APPROVED',
-        approvedBy: managerA.id
+        approvedBy: managerA.id,
+        decidedAt: new Date()
       },
       {
         employeeId: employees[3].id,
@@ -191,7 +194,9 @@ async function main() {
         endDate: daysAgo(4),
         reason: 'Travel',
         status: 'REJECTED',
-        approvedBy: managerB.id
+        approvedBy: managerB.id,
+        decisionNote: 'Two teammates are already away that week.',
+        decidedAt: new Date()
       }
     ]
   });
@@ -236,16 +241,19 @@ async function main() {
     ]
   });
 
+  // The two previous months are closed; the current one is left to generate.
+  for (const { month, year } of months.slice(0, -1)) {
+    const { run } = await generatePayroll(month, year);
+    await finalizePayroll(run.id, admin.id);
+  }
+
   console.log('Seed complete');
   console.log('Users: admin, manager.recruitment, manager.docs, employee.aasha, employee.bibek, employee.mina, employee.prakash, employee.sabina, employee.niraj');
   console.log('Password for all users: password123');
 }
 
-main()
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+try {
+  await main();
+} finally {
+  await prisma.$disconnect();
+}
