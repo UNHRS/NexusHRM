@@ -1,0 +1,88 @@
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 29% 97%;
+  --foreground: 220 39% 19%;
+  --surface: 0 0% 100%;
+  --subtle: 210 33% 98%;
+  --muted: 215 20% 41%;
+  --border: 210 21% 89%;
+  --input: 213 16% 74%;
+
+  --primary: 218 82% 44%;
+  --primary-hover: 218 84% 38%;
+  --primary-soft: 217 87% 96%;
+
+  /* The base colour fills shapes; -text is dark enough to read on -soft. */
+  --success: 148 55% 34%;
+  --success-text: 150 58% 24%;
+  --success-soft: 146 50% 94%;
+  --warning: 32 95% 44%;
+  --warning-text: 27 84% 31%;
+  --warning-soft: 42 92% 93%;
+  --destructive: 0 55% 51%;
+  --destructive-text: 0 62% 40%;
+  --destructive-soft: 0 75% 96%;
+
+  --sidebar: 219 34% 15%;
+  --sidebar-muted: 215 22% 70%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    /* Keeps focused controls clear of the sticky top bar. */
+    scroll-padding-top: 72px;
+  }
+
+  body {
+    @apply min-w-[320px] bg-background font-sans text-sm text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+@layer components {
+  .control {
+    @apply h-10 w-full rounded-control border border-input bg-surface px-3 text-sm text-foreground transition-colors duration-150 placeholder:text-muted/80;
+    @apply focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20;
+    @apply disabled:cursor-not-allowed disabled:border-border disabled:bg-subtle disabled:text-muted;
+    @apply aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive/20;
+  }
+
+  select.control {
+    @apply appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2354657e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+  }
+
+  /* Money, times and ids: digits line up in columns. */
+  .numeric {
+    @apply font-mono text-[0.93em] tabular-nums tracking-tight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
