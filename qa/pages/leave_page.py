@@ -1,36 +1,37 @@
 from datetime import date, timedelta
-from selenium.webdriver.common.by import By
 from .base_page import BasePage
+
+APPROVALS = "leave-approvals-table"
 
 
 class LeavePage(BasePage):
-    def submit_leave(self, reason):
+    def submit_leave(self, reason, days_ahead):
         self.open("/employee/leave")
-        start = date.today() + timedelta(days=20)
-        end = start + timedelta(days=1)
-        self.set_date("leave-start-input", start.isoformat())
-        self.set_date("leave-end-input", end.isoformat())
+        start = date.today() + timedelta(days=days_ahead)
+        self.set_value("leave-start-input", start.isoformat())
+        self.set_value("leave-end-input", (start + timedelta(days=1)).isoformat())
         self.by_test_id("leave-reason-input").send_keys(reason)
         self.click_test_id("leave-submit-button")
-        self.text_contains(reason)
-        self.text_contains("PENDING")
+        self.assert_status(reason, "Pending")
 
-    def set_date(self, test_id, value):
-        element = self.by_test_id(test_id)
-        self.driver.execute_script(
-            "const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; setter.call(arguments[0], arguments[1]); arguments[0].dispatchEvent(new Event('input', { bubbles: true })); arguments[0].dispatchEvent(new Event('change', { bubbles: true }));",
-            element,
-            value,
-        )
+    def assert_status(self, reason, status):
+        if "/employee/leave" not in self.driver.current_url:
+            self.open("/employee/leave")
+        assert status in self.row("leave-table", reason).text
 
-    def approve_reason(self, reason):
+    def approve(self, reason):
         self.open("/manager/leave-approvals")
-        row = self.wait.until(lambda driver: driver.find_element(By.XPATH, f"//tr[contains(., '{reason}')]"))
-        row.find_element(By.XPATH, ".//button[contains(., 'Approve')]").click()
-        self.wait.until(lambda driver: reason not in driver.find_element(By.TAG_NAME, "body").text)
+        self._decide(reason, "approve")
+        self.row_gone(APPROVALS, reason)
 
-    def reject_reason(self, reason):
+    def reject(self, reason, note):
         self.open("/manager/leave-approvals")
-        row = self.wait.until(lambda driver: driver.find_element(By.XPATH, f"//tr[contains(., '{reason}')]"))
-        row.find_element(By.XPATH, ".//button[contains(., 'Reject')]").click()
-        self.wait.until(lambda driver: reason not in driver.find_element(By.TAG_NAME, "body").text)
+        self._decide(reason, "reject")
+        self.click_test_id("reject-confirm-button")
+        self.text_contains("Say why")
+        self.by_test_id("reject-reason-input").send_keys(note)
+        self.click_test_id("reject-confirm-button")
+        self.row_gone(APPROVALS, reason)
+
+    def _decide(self, reason, decision):
+        self.row(APPROVALS, reason).find_element("css selector", f"[data-testid^='{decision}-leave-']").click()

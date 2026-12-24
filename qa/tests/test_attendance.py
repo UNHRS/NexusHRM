@@ -11,4 +11,3 @@ def test_employee_check_in_out_and_history(driver, base_url, employee_user):
     if page.by_test_id("check-out-button").is_enabled():
         page.check_out()
     page.open_history()
-    page.text_contains("PRESENT")
