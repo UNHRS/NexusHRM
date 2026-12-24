@@ -9,7 +9,8 @@ import { dateOnly, email, id, optionalId, optionalInput, optionalText, parseId, 
 const router = Router();
 router.use(requireAuth);
 
-const MAX_AMOUNT = 99_999_999.99; // Decimal(10, 2)
+// Payslip columns hold less than 10^8, and gross pay is the sum of two of these.
+const MAX_AMOUNT = 49_999_999.99;
 
 const employeeSchema = z.object({
   fullName: text('Full name'),

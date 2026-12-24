@@ -108,6 +108,8 @@ test('reporting lines cannot form a loop', async () => {
 test('salary fields can be updated independently', async () => {
   const { body } = await call(admin, 'PUT', `/employees/${BIBEK}`, { basicSalary: 61000 });
   assert.equal(Number(body.salaryStructure.basicSalary), 61000);
+  // Gross pay has to fit its column, or one typo would stop payroll for everyone.
+  assert.equal((await call(admin, 'PUT', `/employees/${BIBEK}`, { basicSalary: 99_999_999 })).status, 400);
   assert.equal(Number(body.salaryStructure.allowances), 7000);
 });
 
