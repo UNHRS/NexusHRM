@@ -1,13 +1,63 @@
 # Nexus HRM
 
-Nexus HRM is a full-stack human resources management app with real authentication, PostgreSQL persistence, role-based permissions, employee and department CRUD, attendance tracking, leave workflows, deterministic payroll, Selenium QA tests, and Postman/Newman API tests.
+An HR management app for employees, attendance, leave, payroll, recruitment and documents, with separate views for admins, managers and employees.
 
-## Stack
+![Admin dashboard with headcount, attendance today, and leave requests waiting for a decision](docs/screenshots/dashboard.png)
 
-- Backend: Node.js, Express, Prisma, PostgreSQL
-- Frontend: React, TypeScript, Vite, Tailwind CSS, TanStack Query, [React Bits](https://reactbits.dev)
-- Auth: JWT in an httpOnly cookie, bcrypt password hashing
-- QA: node:test (API), Vitest (client), pytest + Selenium (browser), Postman/Newman
+## Quick start
+
+You need Docker, and Node.js 22 or later.
+
+```bash
+git clone https://github.com/UNHRS/NexusHRM.git
+cd NexusHRM
+./scripts/setup.sh     # database, dependencies and demo data
+./scripts/run-dev.sh   # starts everything
+```
+
+Open http://localhost:5173 and sign in with the password `password123`:
+
+| Role | Username |
+| --- | --- |
+| Admin | `admin` |
+| Manager | `manager.recruitment` |
+| Employee | `employee.aasha` |
+
+`setup.sh` loads demo data, which **replaces anything already in the database**. To update an existing checkout and keep your data, run `npm install` in `server` and `client`, then `npx prisma migrate deploy` in `server`.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| **Employees**<br>![Employee directory with search and filters](docs/screenshots/employees.png) | **Payroll**<br>![Payroll steps: generate, review, finalize](docs/screenshots/payroll.png) |
+| **Recruitment**<br>![Candidates on a board with a column for each hiring stage](docs/screenshots/recruitment.png) | **Reports**<br>![Charts of pay, attendance and leave by month](docs/screenshots/reports.png) |
+| **Employee view**<br>![An employee's day: check-in, monthly attendance, leave and latest payslip](docs/screenshots/employee.png) | **On a phone**<br><img src="docs/screenshots/mobile.png" alt="The employee view on a phone" width="220"> |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["React client<br/>TypeScript, TanStack Query"]
+    subgraph API["Express API"]
+        direction TB
+        Middleware["Middleware<br/>login, roles, errors"] --> Routes["Routes<br/>validate input"] --> Services["Services<br/>business rules"]
+    end
+    DB[("PostgreSQL")]
+    Files[("Uploaded files<br/>local disk")]
+
+    Browser -->|"/api, JWT in an httpOnly cookie"| Middleware
+    API -->|Prisma| DB
+    API --> Files
+```
+
+In development, Vite serves the client and forwards `/api` to the server.
+
+| Part | Built with |
+| --- | --- |
+| Client | React, TypeScript, Vite, Tailwind CSS, TanStack Query, [React Bits](https://reactbits.dev) |
+| API | Node.js, Express, Prisma, zod |
+| Database | PostgreSQL |
+| Tests | node:test, Vitest, Selenium, Postman |
 
 ## Project layout
 
@@ -25,117 +75,6 @@ server/src/
 ```
 
 To add a page, create it in `client/src/features/`, register it in `client/src/app/router.tsx`, and list it in `client/src/components/layout/navigation.ts`.
-
-## First-Time Setup
-
-Assumes Node.js, npm, Docker, and Docker Compose are installed.
-
-```bash
-./scripts/setup.sh
-```
-
-Manual setup (the app uses Docker Postgres on port `55432` so it does not collide with a local PostgreSQL service):
-
-```bash
-docker compose up -d postgres adminer
-cd server
-cp .env.example .env
-npm install
-npx prisma migrate deploy
-npm run seed
-
-cd ../client
-npm install
-```
-
-### Updating an existing checkout
-
-```bash
-cd server && npm install && npx prisma migrate deploy
-cd ../client && npm install
-```
-
-## Run the App
-
-```bash
-./scripts/run-dev.sh
-```
-
-Then open:
-
-- Frontend: http://localhost:5173
-- API health: http://localhost:5000/health
-- Adminer: http://localhost:8080
-
-If `55432` is unavailable, choose another host port and keep `DATABASE_URL` in `server/.env` aligned:
-
-```bash
-POSTGRES_PORT=55433 docker compose up -d postgres adminer
-DATABASE_URL=postgresql://postgres:postgres@localhost:55433/nexus_hrm
-```
-
-## Seeded Users
-
-All seeded users use password `password123`.
-
-| Role | Username |
-| --- | --- |
-| ADMIN | `admin` |
-| MANAGER | `manager.recruitment` |
-| MANAGER | `manager.docs` |
-| EMPLOYEE | `employee.aasha` |
-| EMPLOYEE | `employee.bibek` |
-| EMPLOYEE | `employee.mina` |
-| EMPLOYEE | `employee.prakash` |
-| EMPLOYEE | `employee.sabina` |
-| EMPLOYEE | `employee.niraj` |
-
-## Main Workflows
-
-- Admins can manage employees and departments, view company-wide attendance, and approve/reject any pending leave.
-- Managers can view direct-report attendance and approve/reject leave for direct reports.
-- Employees can update limited profile fields, check in/out, submit leave, and view their own attendance and leave history.
-- Rejecting leave requires a reason, which the employee sees with the decision.
-- Check-ins after `LATE_AFTER` (10:15 by default) are marked late. Every late day after the third in a month is deducted from pay.
-- Admins can generate monthly payroll from attendance and approved leave, review Decimal-backed payslips, and finalize runs to lock recalculation.
-- Employees can view finalized payslips at `/employee/payslips`.
-
-## API
-
-Base URL: `http://localhost:5000/api`
-
-Key route groups:
-
-- `/auth`: login, logout, current user
-- `/employees`: role-aware employee read and admin CRUD
-- `/departments`: department CRUD
-- `/attendance`: check-in/out, own/team/all attendance
-- `/leave`: apply, own history, pending approvals, approve/reject
-- `/payroll`: generate/finalize runs, admin history, and finalized employee payslips
-- `/holidays`: public holiday calendar and admin CRUD
-- `/documents`: employee document upload, download, expiry, and deletion
-- `/announcements`: role-scoped active announcements
-- `/recruitment`: job openings and candidates
-- `/reports`: overview and monthly trends
-- `/audit-logs`: paginated admin audit history
-
-Use the Postman collection in `postman/` for executable API documentation.
-
-```bash
-./scripts/run-postman.sh
-```
-
-The Newman HTML report is written to `postman/report.html`.
-
-## Phase 2 screens
-
-- Admin holidays: `/admin/holidays`
-- Admin announcements: `/admin/announcements`
-- Admin audit log: `/admin/audit-log`
-- Shared employee documents: `/documents`
-- Report trends: `/reports/trends`
-
-Uploaded documents are stored locally under `server/uploads/documents/` and are intentionally ignored by Git.
 
 ## Tests
 
@@ -175,7 +114,7 @@ Or from the repo root:
 ```bash
 ./scripts/setup.sh       # first-time setup
 ./scripts/run-dev.sh     # run Postgres, API, and frontend
-./scripts/seed-reset.sh  # reset and reseed database
+./scripts/seed-reset.sh  # erase the database and reload demo data
 ./scripts/run-tests.sh   # run Selenium QA suite
 ./scripts/run-postman.sh # run Newman API suite
 ./scripts/backup-db.sh   # write timestamped SQL backup to backups/
